@@ -1,0 +1,4 @@
+spring:
+  application.name: demo
+  hateoas.use-hal-as-default-json-media-type: false
+#server.forward-headers-strategy: native
