@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: Example HATEOAS API
+  version: 1.0.0
+  description: Paged items using Spring HATEOAS PagedModel<Item>
+servers:
+  - url: /
+
+paths:
+  /api/items:
+    get:
+      summary: Get paged items
+      description: Returns a HATEOAS PagedModel of Item
+      parameters:
+        - name: page
+          in: query
+          description: Page number (0-based)
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Paged list of items with HATEOAS links
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedModel_Item'
+        '400':
+          description: Invalid page parameter
+
+components:
+  schemas:
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: "Item name"
+      required:
+        - id
+        - name
+
+    Link:
+      type: object
+      properties:
+        href:
+          type: string
+        templated:
+          type: boolean
+        type:
+          type: string
+        title:
+          type: string
+
+    Links:
+      type: object
+      additionalProperties:
+        oneOf:
+          - $ref: '#/components/schemas/Link'
+          - type: array
+            items:
+              $ref: '#/components/schemas/Link'
+
+    PageMetadata:
+      type: object
+      properties:
+        size:
+          type: integer
+          example: 10
+        totalElements:
+          type: integer
+          example: 100
+        totalPages:
+          type: integer
+          example: 10
+        number:
+          type: integer
+          example: 0
+
+    PagedModel_Item:
+      type: object
+      properties:
+        prev:
+          type: string
+          writeOnly: true
+        _embedded:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Item'
+        _links:
+          $ref: '#/components/schemas/Links'
+        page:
+          $ref: '#/components/schemas/PageMetadata'
+      required:
+        - _links
+        - page
